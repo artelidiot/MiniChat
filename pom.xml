@@ -24,11 +24,13 @@
         <caffeine-version>3.2.3</caffeine-version>
         <!-- https://github.com/tdebatty/java-string-similarity/releases -->
         <string-similarity-version>2.0.0</string-similarity-version>
+        <!-- https://github.com/hankcs/AhoCorasickDoubleArrayTrie/releases -->
+        <aho-corasick-version>1.2.2</aho-corasick-version>
 
         <!-- https://github.com/MilkBowl/VaultAPI/releases -->
         <vaultapi-version>1.7.1</vaultapi-version>
         <!-- https://github.com/PlaceholderAPI/PlaceholderAPI/releases -->
-        <placeholderapi-version>2.11.7</placeholderapi-version>
+        <placeholderapi-version>2.12.2</placeholderapi-version>
     </properties>
 
 
@@ -84,6 +86,11 @@
             <artifactId>java-string-similarity</artifactId>
             <version>${string-similarity-version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.hankcs</groupId>
+            <artifactId>aho-corasick-double-array-trie</artifactId>
+            <version>${aho-corasick-version}</version>
+        </dependency>
 
         <dependency>
             <groupId>com.github.MilkBowl</groupId>
@@ -116,7 +123,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.14.1</version>
+                <version>3.15.0</version>
                 <configuration>
                     <release>21</release>
                     <annotationProcessorPaths>
@@ -146,6 +153,7 @@
                         <includes>
                             <include>com.github.ben-manes.caffeine:caffeine</include>
                             <include>info.debatty:java-string-similarity</include>
+                            <include>com.hankcs:aho-corasick-double-array-trie</include>
                         </includes>
                     </artifactSet>
                     <!-- Internal relocations to prevent conflicts with other plugins -->
@@ -163,6 +171,10 @@
                         <relocation>
                             <pattern>info.debatty.java.stringsimilarity</pattern>
                             <shadedPattern>${project.groupId}.${project.artifactId}.lib.string-similarity</shadedPattern>
+                        </relocation>
+                        <relocation>
+                            <pattern>com.hankcs.algorithm</pattern>
+                            <shadedPattern>${project.groupId}.${project.artifactId}.lib.aho-corasick</shadedPattern>
                         </relocation>
                     </relocations>
                     <!-- Filter what we do and do not want from the shaded dependencies themselves -->

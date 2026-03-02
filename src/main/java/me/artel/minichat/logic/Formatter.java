@@ -51,12 +51,9 @@ public class Formatter {
             .childrenList()
             // Try to map out each entry
             .forEach(playerFormat -> {
-                playerFormats.put(
-                    playerFormat.node("player").getString(),
-                    MiniUtil.getStringFromNodeObject(playerFormat.node("format"))
-                );
-            }
-        );
+                playerFormats.put(playerFormat.node("player").getString(),
+                    MiniUtil.getStringFromNodeObject(playerFormat.node("format")));
+            });
 
         // Dump any existing values
         groupFormats.clear();
@@ -66,21 +63,14 @@ public class Formatter {
             .childrenList()
             // Try to map out each entry
             .forEach(groupFormat -> {
-                groupFormats.put(
-                    groupFormat.node("group").getString(),
-                    MiniUtil.getStringFromNodeObject(groupFormat.node("format"))
-                );
-            }
-        );
+                groupFormats.put(groupFormat.node("group").getString(),
+                    MiniUtil.getStringFromNodeObject(groupFormat.node("format")));
+            });
     }
 
     public static Component get(Player player, Component message) {
-        // TODO: Despite this being run async, I don't want to freshly parse it every time if at all possible
-        // Maybe cache the format itself and only parse for the message placeholder? (may cause issues with nicknames not updating)
-        return MiniParser.parsePlayer(
-            format.get(player),
-            player,
-            TagResolver.resolver(Placeholder.component("message", message))
-        );
+        // TODO: Find a way to cache the parsed format while preserving dynamic placeholders, such as display names
+        return MiniParser.parsePlayer(format.get(player), player,
+            TagResolver.resolver(Placeholder.component("message", message)));
     }
 }

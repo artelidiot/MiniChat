@@ -2,8 +2,6 @@ package me.artel.minichat.checks;
 
 import java.util.HashMap;
 import java.util.UUID;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -87,26 +85,13 @@ public class SimilarityCheck extends Check {
         }
 
         var ignoreList = action.equals(Action.CHAT)
-            ? FileAccessor.OPTIONS_CHAT_SIMILARITY_IGNORE_LIST
-            : FileAccessor.OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST;
+            ? FileAccessor.OPTIONS_CHAT_SIMILARITY_IGNORE_LIST_TRIE
+            : FileAccessor.OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST_TRIE;
 
-        // Check if the ignore list is empty
-        if (!ignoreList.isEmpty()) {
-            // Build a RegEx pattern for the ignore list
-            Pattern ignorePattern = Pattern.compile(
-                // Stream all entries
-                ignoreList.stream()
-                    // Quote it
-                    .map(Pattern::quote)
-                    // Compile them using an OR delimiter
-                    .collect(Collectors.joining("|")),
-                // The ignore list should be case-insensitive
-                Pattern.CASE_INSENSITIVE
-            );
-
-            // Run the replacements
-            input = ignorePattern.matcher(input).replaceAll("");
-            historyContent = ignorePattern.matcher(historyContent).replaceAll("");
+        // Check if the ignore list is present
+        if (ignoreList.isPresent()) {
+            input = MiniUtil.parseTrie(input, ignoreList.get());
+            historyContent = MiniUtil.parseTrie(historyContent, ignoreList.get());
         }
 
         var threshold = action.equals(Action.CHAT)

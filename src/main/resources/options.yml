@@ -3,7 +3,7 @@
 
 # Chat and command delay settings
 #   If a player's action is performed too quickly, it will be blocked.
-#   The delay is in milliseconds.
+#   The delay is in milliseconds. A value of 0 disables the delay.
 chat-delay: 0
 command-delay: 0
 

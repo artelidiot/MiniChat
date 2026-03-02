@@ -1,12 +1,18 @@
 package me.artel.minichat.util;
 
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
+
+import com.hankcs.algorithm.AhoCorasickDoubleArrayTrie;
 
 import info.debatty.java.stringsimilarity.JaroWinkler;
 import me.artel.minichat.MiniChatPlugin;
@@ -72,6 +78,68 @@ public class MiniUtil {
     }
 
     /**
+     * Method to compile a case normalized Aho-Corasick Trie list
+     *
+     * @param strings - The collection of {@link String} entries to add
+     * @return - The compiled Trie list
+     */
+    public static AhoCorasickDoubleArrayTrie<String> compileTrie(Collection<String> strings) {
+        final AhoCorasickDoubleArrayTrie<String> trie;
+
+        Map<String, String> map = new HashMap<>();
+
+        for (String entry : strings) {
+            if (entry == null || entry.isBlank()) {
+                continue;
+            }
+
+            var normalized = entry.toLowerCase(Locale.ROOT);
+            map.putIfAbsent(normalized, entry);
+        }
+
+        trie = new AhoCorasickDoubleArrayTrie<>();
+        trie.build(map);
+
+        return trie;
+    }
+
+    /**
+     * Method to delete all Trie hits from a {@link String}
+     *
+     * @param input - The {@link String} to parse
+     * @param trie - The Trie to use for parsing
+     * @return - The parsed String
+     */
+    public static String parseTrie(String input, AhoCorasickDoubleArrayTrie<String> trie) {
+        // We don't need to do anything if the input is blank
+        if (input.isBlank()) {
+            return input;
+        }
+
+        var normalized = input.toLowerCase(Locale.ROOT);
+
+        var hits = trie.parseText(normalized);
+
+        // No matches found
+        if (hits.isEmpty()) {
+            return input;
+        }
+
+        // Build using the original input to preserve case
+        var processed = new StringBuilder(input);
+
+        // Switch the order to descending to prevent index shifting
+        hits.sort((a, b) -> Integer.compare(b.begin, a.begin));
+
+        // Delete each hit by their index positions
+        for (var hit : hits) {
+            processed.delete(hit.begin, hit.end);
+        }
+
+        return processed.toString();
+    }
+
+    /**
      * Method to retrieve a List<String> from a {@link ConfigurationNode}
      *
      * @param node - The node to obtain the {@link List} from
@@ -81,9 +149,8 @@ public class MiniUtil {
         try {
             return node.getList(String.class, List.of());
         } catch (SerializationException e) {
-            MiniChatPlugin.getInstance().getLogger().warning(
-                stringListSerializationException.formatted(node.path(), e.getMessage())
-            );
+            MiniChatPlugin.getInstance().getLogger()
+                .warning(stringListSerializationException.formatted(node.path(), e.getMessage()));
             return List.of();
         }
     }
@@ -98,9 +165,8 @@ public class MiniUtil {
         try {
             return MiniUtil.getStringFromObject(node.get(Object.class));
         } catch (SerializationException e) {
-            MiniChatPlugin.getInstance().getLogger().warning(
-                objectSerializationException.formatted(node.path(), e.getMessage())
-            );
+            MiniChatPlugin.getInstance().getLogger()
+                .warning(objectSerializationException.formatted(node.path(), e.getMessage()));
             return "";
         }
     }

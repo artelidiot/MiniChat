@@ -15,7 +15,6 @@ import me.artel.minichat.util.MiniParser;
 import me.artel.minichat.util.MiniUtil;
 
 public class DelayCheck extends Check {
-    // TODO: Use a Caffeine cache? Might be *slightly* more efficient than a map in this use case thanks to an #expireAfterWrite call
     @Getter
     private static final HashMap<UUID, Long>
         chatDelayMap = new HashMap<>(),

@@ -1,8 +1,6 @@
 package me.artel.minichat.listeners;
 
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.ArrayList;
 
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,6 +20,7 @@ import me.artel.minichat.logic.MOTD;
 import me.artel.minichat.logic.Check;
 import me.artel.minichat.logic.Rule;
 import me.artel.minichat.util.MiniParser;
+import net.kyori.adventure.text.Component;
 
 public class PlayerListeners implements Listener {
 
@@ -48,19 +47,24 @@ public class PlayerListeners implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onPlayerEditBook(PlayerEditBookEvent e) {
-        var content =
-            Stream.concat(
-                Stream.of(e.getNewBookMeta().title()),
-                e.getNewBookMeta().pages().stream()
-            )
-            .filter(Objects::nonNull)
-            .map(MiniParser::serializeToPlainText)
-            .map(String::trim)
-            .filter(s -> !s.isBlank())
-            .collect(Collectors.joining(" "));
+        // Cache the book's meta, title and pages
+        var bookMeta = e.getNewBookMeta();
+        var bookTitle = bookMeta.title();
+        var bookPages = bookMeta.pages();
+
+        // Add the book's title and pages to an ArrayList
+        ArrayList<Component> bookContent = new ArrayList<>(bookPages.size() + 1);
+        bookContent.add(bookTitle);
+        bookContent.addAll(bookPages);
+
+        // Finally, serialize the book's content to plain text
+        var content = MiniParser.serializeToPlainText(bookContent);
 
         for (Rule rule : Rule.rules()) {
+            // Check if this rule is being checked against books and if it matches
             if (rule.checkBooks() && rule.matcher(e.getPlayer(), content)) {
+                // TODO: Support replacements
+                // Prevent signing and revert all changes made to the book
                 if (rule.cancel() || rule.replace()) {
                     e.setSigning(false);
                     e.setNewBookMeta(e.getPreviousBookMeta());
@@ -135,18 +139,13 @@ public class PlayerListeners implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onSignChange(SignChangeEvent e) {
-        var content = e.lines().stream()
-            .filter(Objects::nonNull)
-            .map(MiniParser::serializeToPlainText)
-            .map(String::trim)
-            .filter(s -> !s.isBlank())
-            .collect(Collectors.joining(" "));
+        var content = MiniParser.serializeToPlainText(e.lines());
 
         for (Rule rule : Rule.rules()) {
             // Check if this rule is being checked against signs and if it matches
             if (rule.checkSigns() && rule.matcher(e.getPlayer(), content)) {
-                // Prevent the sign from being created if the rule is being cancelled or replaced
-                // TODO: Allow replacements here?
+                // TODO: Support replacements
+                // Revert all changes made to the sign
                 if (rule.cancel() || rule.replace()) {
                     e.setCancelled(true);
                 }

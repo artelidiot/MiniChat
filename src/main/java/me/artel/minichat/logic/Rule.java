@@ -22,7 +22,8 @@ import me.artel.minichat.util.MiniParser;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 
-@Getter @Accessors(fluent = true)
+@Getter
+@Accessors(fluent = true)
 public class Rule {
     @Getter
     private static final ArrayList<Rule> rules = new ArrayList<>();
@@ -53,7 +54,7 @@ public class Rule {
 
     public Rule(ConfigurationNode ruleNode, List<String> commands) {
         // Create the identifier for the rule
-        this.identifier = ruleNode.node("id").getString();
+        this.identifier = ruleNode.node("id").getString("unspecified");
 
         // Create the rule
         this.checkAnvils = ruleNode.node("check-anvils").getBoolean(true);
@@ -68,7 +69,6 @@ public class Rule {
         this.regex = ruleNode.node("regex").getBoolean(false);
         // TODO: Perform normalization passes to prevent easy bypassing on triggers that don't use RegEx
         // TODO: Add 'triggers' to support building categorized rules
-        //       Improves memory efficiency and performance by reducing iterations and evaluations
         this.trigger = ruleNode.node("trigger").getString("");
         this.response = ruleNode.node("response").getString("");
 
@@ -92,7 +92,7 @@ public class Rule {
     }
 
     /**
-     * Method to remove all existing rules and repopulate the list of rules with up-to-date values from the rules file.
+     * Repopulate the list of rules with up-to-date values from the rules file.
      */
     public static void repopulate() {
         // Clear any existing rules so we don't add duplicates

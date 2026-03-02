@@ -1,8 +1,5 @@
 package me.artel.minichat.checks;
 
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -54,23 +51,11 @@ public class ParrotCheck extends Check {
             }
         }
 
-        // Check if the ignore list is empty
-        if (!FileAccessor.OPTIONS_CHAT_PARROTING_IGNORE_LIST.isEmpty()) {
-            // Build a RegEx pattern for the ignore list
-            Pattern ignorePattern = Pattern.compile(
-                // Stream all entries
-                FileAccessor.OPTIONS_CHAT_PARROTING_IGNORE_LIST.stream()
-                    // Quote it
-                    .map(Pattern::quote)
-                    // Compile them using an OR delimiter
-                    .collect(Collectors.joining("|")),
-                // The ignore list should be case-insensitive
-                Pattern.CASE_INSENSITIVE
-            );
-
+        // Check if the ignore list is present
+        if (FileAccessor.OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE.isPresent()) {
             // Run the replacements
-            input = ignorePattern.matcher(input).replaceAll("");
-            processedLatestMessage = ignorePattern.matcher(processedLatestMessage).replaceAll("");
+            input = MiniUtil.parseTrie(input, FileAccessor.OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE.get());
+            processedLatestMessage = MiniUtil.parseTrie(processedLatestMessage, FileAccessor.OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE.get());
         }
 
         // If either the input or chat history are blank, do nothing

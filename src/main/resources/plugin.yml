@@ -7,6 +7,10 @@ version: "${project.version}"
 main: me.artel.minichat.MiniChatPlugin
 api-version: "1.13"
 
+softdepend:
+  - "PlaceholderAPI"
+  - "Vault"
+
 permissions:
   'minichat.*':
     description: "Grants access to everything from MiniChat."

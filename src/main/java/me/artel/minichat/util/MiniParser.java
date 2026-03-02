@@ -1,5 +1,8 @@
 package me.artel.minichat.util;
 
+import java.util.Arrays;
+import java.util.Collection;
+
 import org.bukkit.entity.Player;
 
 import lombok.Getter;
@@ -15,7 +18,7 @@ public class MiniParser {
     @Getter
     private static final MiniMessage miniMessage = MiniMessage.miniMessage();
 
-    private static final PlainTextComponentSerializer plainText = PlainTextComponentSerializer.plainText();
+    private static final PlainTextComponentSerializer plainTextSerializer = PlainTextComponentSerializer.plainText();
 
     private static final TagResolver warningSymbol = Placeholder.parsed("warning-symbol", "\u26A0");
     private static final TagResolver watchSymbol = Placeholder.parsed("watch-symbol", "\u231A");
@@ -40,8 +43,7 @@ public class MiniParser {
         return miniMessage.deserialize(
             processed,
             TagResolver.resolver(warningSymbol, watchSymbol),
-            TagResolver.resolver(resolvers)
-        );
+            TagResolver.resolver(resolvers));
     }
 
     /**
@@ -51,7 +53,51 @@ public class MiniParser {
      * @return - The plain text of the Component
      */
     public static String serializeToPlainText(Component input) {
-        return plainText.serialize(input);
+        return plainTextSerializer.serialize(input);
+    }
+
+    /**
+     * Method to serialize an array of Components into plain text
+     *
+     * @param components - The array to serialize
+     * @return - The plain text of the Components
+     */
+    public static String serializeToPlainText(Component... components) {
+        if (components == null || components.length == 0) {
+            return "";
+        }
+
+        return serializeToPlainText(Arrays.asList(components));
+    }
+
+    /**
+     * Method to serialize a collection of Components into plain text
+     *
+     * @param components - The collection to serialize
+     * @return - The plain text of the Components
+     */
+    public static String serializeToPlainText(Collection<? extends Component> components) {
+        if (components == null || components.isEmpty()) {
+            return "";
+        }
+
+        var stringBuilder = new StringBuilder();
+
+        for (var component : components) {
+            if (component == null) {
+                continue;
+            }
+
+            var plainText = plainTextSerializer.serialize(component);
+
+            if (plainText.isBlank()) {
+                continue;
+            }
+
+            stringBuilder.append(plainText);
+        }
+
+        return stringBuilder.toString();
     }
 
     /**
@@ -65,10 +111,8 @@ public class MiniParser {
         return deserialize(input,
             TagResolver.resolver(
                 Placeholder.parsed("prefix", FileAccessor.LOCALE_PREFIX),
-                Placeholder.parsed("version", FileAccessor.LOCALE_VERSION)
-            ),
-            TagResolver.resolver(resolvers)
-        );
+                Placeholder.parsed("version", FileAccessor.LOCALE_VERSION)),
+            TagResolver.resolver(resolvers));
     }
 
     /**
@@ -81,11 +125,9 @@ public class MiniParser {
     public static Component parsePlayer(String input, Player player, TagResolver... resolvers) {
         return deserialize(input,
             TagResolver.resolver(
-                Placeholder.component("player-name", player.name()),
-                Placeholder.component("player-display-name", player.displayName())
-            ),
-            TagResolver.resolver(resolvers)
-        );
+                Placeholder.parsed("player-name", player.getName()),
+                Placeholder.component("player-display-name", player.displayName())),
+            TagResolver.resolver(resolvers));
     }
 
     /**
@@ -99,9 +141,7 @@ public class MiniParser {
         return parsePlayer(input, player,
             TagResolver.resolver(
                 Placeholder.parsed("prefix", FileAccessor.LOCALE_PREFIX),
-                Placeholder.parsed("version", FileAccessor.LOCALE_VERSION)
-            ),
-            TagResolver.resolver(resolvers)
-        );
+                Placeholder.parsed("version", FileAccessor.LOCALE_VERSION)),
+            TagResolver.resolver(resolvers));
     }
 }

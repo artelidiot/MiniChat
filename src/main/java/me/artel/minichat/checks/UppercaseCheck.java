@@ -2,7 +2,6 @@ package me.artel.minichat.checks;
 
 import java.util.Locale;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -12,15 +11,14 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import me.artel.minichat.files.FileAccessor;
 import me.artel.minichat.logic.Check;
 import me.artel.minichat.util.MiniParser;
+import me.artel.minichat.util.MiniUtil;
 import net.kyori.adventure.text.TextReplacementConfig;
 
 public class UppercaseCheck extends Check {
     private static final Pattern uppercasePattern = Pattern.compile("\\p{Lu}");
     private static final TextReplacementConfig uppercaseReplaceConfig = TextReplacementConfig.builder()
         .match(uppercasePattern)
-        .replacement((match, builder) ->
-            builder.content(match.group().toLowerCase(Locale.ROOT))
-        )
+        .replacement((match, builder) -> builder.content(match.group().toLowerCase(Locale.ROOT)))
         .build();
 
     @Override
@@ -91,48 +89,52 @@ public class UppercaseCheck extends Check {
         }
 
         var ignoreList = action.equals(Action.CHAT)
-            ? FileAccessor.OPTIONS_CHAT_UPPERCASE_IGNORE_LIST
-            : FileAccessor.OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST;
+            ? FileAccessor.OPTIONS_CHAT_UPPERCASE_IGNORE_LIST_TRIE
+            : FileAccessor.OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST_TRIE;
 
-        // Check if the ignore list is empty
-        if (!ignoreList.isEmpty()) {
-            // Build a RegEx pattern for the ignore list
-            Pattern ignorePattern = Pattern.compile(
-                // Stream all entries
-                ignoreList.stream()
-                    // Quote it
-                    .map(Pattern::quote)
-                    // Compile them using an OR delimiter
-                    .collect(Collectors.joining("|")),
-                // The ignore list should be case-insensitive
-                Pattern.CASE_INSENSITIVE
-            );
+        // Check if the ignore list is present
+        if (ignoreList.isPresent()) {
+            // Remove all entries in the ignore list from the processed string
+            processed = MiniUtil.parseTrie(processed, ignoreList.get());
+        }
 
-            // Run the replacements
-            processed = ignorePattern.matcher(processed).replaceAll("");
+        // Check if the input is blank
+        if (processed.isBlank()) {
+            return false;
+        }
+
+        int letterCount = 0;
+        int uppercaseCount = 0;
+
+        // Loop over the characters
+        for (int i = 0; i < processed.length(); i++) {
+            var character = processed.charAt(i);
+
+            // Check if the current character is a letter
+            if (Character.isLetter(character)) {
+                // Increment the letter count
+                letterCount++;
+
+                // Check if the current character is uppercase
+                if (Character.isUpperCase(character)) {
+                    // Increment the uppercase count
+                    uppercaseCount++;
+                }
+            }
         }
 
         var minimumThreshold = action.equals(Action.CHAT)
             ? FileAccessor.OPTIONS_CHAT_UPPERCASE_THRESHOLD
             : FileAccessor.OPTIONS_COMMAND_UPPERCASE_THRESHOLD;
 
-        // Check if the input is now blank, or if the amount of letters is less than the minimum threshold
-        if (processed.isBlank() || processed.chars().filter(Character::isLetter).count() < minimumThreshold) {
+        // Check if the input's letter count doesn't meet the threshold
+        if (letterCount < minimumThreshold) {
             return false;
         }
 
-        // TODO: Figure out why an uppercase pattern's #matcher(String)#results()#count() wasn't working
-        // Stream the characters
-        double uppercasePercentage = (processed.chars()
-            // Filter out everything besides letters
-            .filter(Character::isLetter)
-            // Map the characters out, 1 if uppercase, 0 if lowercase
-            .map(entry -> Character.isUpperCase(entry) ? 1 : 0)
-            // Summarize
-            .summaryStatistics()
-            // Get the average of ones vs. zeros, then multiply by 100 to make it a 0-100 scale
-            .getAverage()) * 100;
+        int uppercasePercentage = (uppercaseCount * 100) / letterCount;
 
+        // Check if the uppercase percentage exceeds the threshold
         if (uppercasePercentage >= minimumPercentage) {
             var uppercaseMessage = action.equals(Action.CHAT)
                 ? FileAccessor.LOCALE_CHAT_UPPERCASE

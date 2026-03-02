@@ -18,8 +18,7 @@ public class MiniChatCommand {
             .requires(sender -> sender.getSender().hasPermission(FileAccessor.PERMISSION_COMMAND))
             .then(ClearSubCommand.getCommand())
             .then(MOTDSubCommand.getCommand())
-            .then(ReloadSubCommand.getCommand())
-        ;
+            .then(ReloadSubCommand.getCommand());
 
     @Getter
     private static final LiteralCommandNode<CommandSourceStack> command = commandBuilder.build();

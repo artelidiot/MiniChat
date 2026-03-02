@@ -27,17 +27,16 @@ public class MOTDSubCommand {
 
                 return Command.SINGLE_SUCCESS;
             })
-                .then(Commands.argument("identifier", StringArgumentType.word())
-                    .executes(ctx -> {
-                        var identifier = ctx.getArgument("identifier", String.class);
+            .then(Commands.argument("identifier", StringArgumentType.word())
+                .executes(ctx -> {
+                    var identifier = ctx.getArgument("identifier", String.class);
 
-                        if (ctx.getSource().getSender() instanceof Player player) {
-                            MOTD.send(player, identifier);
-                        } else {
-                            MOTD.send(ctx.getSource().getSender(), identifier);
-                        }
+                    if (ctx.getSource().getSender() instanceof Player player) {
+                        MOTD.send(player, identifier);
+                    } else {
+                        MOTD.send(ctx.getSource().getSender(), identifier);
+                    }
 
-                        return Command.SINGLE_SUCCESS;
-                    })
-                );
+                    return Command.SINGLE_SUCCESS;
+                }));
 }

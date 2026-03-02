@@ -1,6 +1,8 @@
 package me.artel.minichat.files;
 
-import java.util.List;
+import java.util.Optional;
+
+import com.hankcs.algorithm.AhoCorasickDoubleArrayTrie;
 
 import me.artel.minichat.util.MiniUtil;
 
@@ -57,27 +59,27 @@ public class FileAccessor {
     public static int OPTIONS_CHAT_PARROTING_DECAY = 5000;
     public static int OPTIONS_CHAT_PARROTING_THRESHOLD = 6;
     public static boolean OPTIONS_CHAT_PARROTING_IGNORE_USERNAMES = false;
-    public static List<String> OPTIONS_CHAT_PARROTING_IGNORE_LIST = List.of();
+    public static Optional<AhoCorasickDoubleArrayTrie<String>> OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE = Optional.empty();
 
     public static int OPTIONS_CHAT_SIMILARITY = 0;
     public static int OPTIONS_CHAT_SIMILARITY_THRESHOLD = 6;
     public static boolean OPTIONS_CHAT_SIMILARITY_IGNORE_USERNAMES = false;
-    public static List<String> OPTIONS_CHAT_SIMILARITY_IGNORE_LIST = List.of();
+    public static Optional<AhoCorasickDoubleArrayTrie<String>> OPTIONS_CHAT_SIMILARITY_IGNORE_LIST_TRIE = Optional.empty();
     public static int OPTIONS_COMMAND_SIMILARITY = 0;
     public static int OPTIONS_COMMAND_SIMILARITY_THRESHOLD = 12;
     public static boolean OPTIONS_COMMAND_SIMILARITY_IGNORE_USERNAMES = false;
-    public static List<String> OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST = List.of();
+    public static Optional<AhoCorasickDoubleArrayTrie<String>> OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST_TRIE = Optional.empty();
 
     public static int OPTIONS_CHAT_UPPERCASE = 0;
     public static int OPTIONS_CHAT_UPPERCASE_THRESHOLD = 6;
     public static String OPTIONS_CHAT_UPPERCASE_ACTION = "block";
     public static boolean OPTIONS_CHAT_UPPERCASE_IGNORE_USERNAMES = false;
-    public static List<String> OPTIONS_CHAT_UPPERCASE_IGNORE_LIST = List.of();
+    public static Optional<AhoCorasickDoubleArrayTrie<String>> OPTIONS_CHAT_UPPERCASE_IGNORE_LIST_TRIE = Optional.empty();
     public static int OPTIONS_COMMAND_UPPERCASE = 0;
     public static int OPTIONS_COMMAND_UPPERCASE_THRESHOLD = 12;
     public static String OPTIONS_COMMAND_UPPERCASE_ACTION = "normalize";
     public static boolean OPTIONS_COMMAND_UPPERCASE_IGNORE_USERNAMES = false;
-    public static List<String> OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST = List.of();
+    public static Optional<AhoCorasickDoubleArrayTrie<String>> OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST_TRIE = Optional.empty();
 
 
     // plugin.yml
@@ -151,27 +153,52 @@ public class FileAccessor {
         OPTIONS_CHAT_PARROTING_DECAY = MiniUtil.clampMin(FileManager.getOptions().node("chat-parroting-decay").getInt(5000), 0);
         OPTIONS_CHAT_PARROTING_THRESHOLD = MiniUtil.clampMin(FileManager.getOptions().node("chat-parroting-threshold").getInt(6), 0);
         OPTIONS_CHAT_PARROTING_IGNORE_USERNAMES = FileManager.getOptions().node("chat-parroting-ignore-usernames").getBoolean(false);
-        OPTIONS_CHAT_PARROTING_IGNORE_LIST = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-parroting-ignore-list"));
+        var chatParrotingIgnoreList = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-parroting-ignore-list"));
+        if (!chatParrotingIgnoreList.isEmpty()) {
+            OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE = Optional.of(MiniUtil.compileTrie(chatParrotingIgnoreList));
+        } else {
+            OPTIONS_CHAT_PARROTING_IGNORE_LIST_TRIE = Optional.empty();
+        }
 
         OPTIONS_CHAT_SIMILARITY = MiniUtil.clamp(FileManager.getOptions().node("chat-similarity").getInt(0), 0, 100);
         OPTIONS_CHAT_SIMILARITY_THRESHOLD = MiniUtil.clampMin(FileManager.getOptions().node("chat-similarity-threshold").getInt(6), 0);
         OPTIONS_CHAT_SIMILARITY_IGNORE_USERNAMES = FileManager.getOptions().node("chat-similarity-ignore-usernames").getBoolean(false);
-        OPTIONS_CHAT_SIMILARITY_IGNORE_LIST = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-similarity-ignore-list"));
+        var chatSimilarityIgnoreList = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-similarity-ignore-list"));
+        if (!chatSimilarityIgnoreList.isEmpty()) {
+            OPTIONS_CHAT_SIMILARITY_IGNORE_LIST_TRIE = Optional.of(MiniUtil.compileTrie(chatSimilarityIgnoreList));
+        } else {
+            OPTIONS_CHAT_SIMILARITY_IGNORE_LIST_TRIE = Optional.empty();
+        }
         OPTIONS_COMMAND_SIMILARITY = MiniUtil.clamp(FileManager.getOptions().node("command-similarity").getInt(0), 0, 100);
         OPTIONS_COMMAND_SIMILARITY_THRESHOLD = MiniUtil.clampMin(FileManager.getOptions().node("command-similarity-threshold").getInt(12), 0);
         OPTIONS_COMMAND_SIMILARITY_IGNORE_USERNAMES = FileManager.getOptions().node("command-similarity-ignore-usernames").getBoolean(false);
-        OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST = MiniUtil.getStringListFromNode(FileManager.getOptions().node("command-similarity-ignore-list"));
+        var commandSimilarityIgnoreList = MiniUtil.getStringListFromNode(FileManager.getOptions().node("command-similarity-ignore-list"));
+        if (!commandSimilarityIgnoreList.isEmpty()) {
+            OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST_TRIE = Optional.of(MiniUtil.compileTrie(commandSimilarityIgnoreList));
+        } else {
+            OPTIONS_COMMAND_SIMILARITY_IGNORE_LIST_TRIE = Optional.empty();
+        }
 
         OPTIONS_CHAT_UPPERCASE = MiniUtil.clamp(FileManager.getOptions().node("chat-uppercase").getInt(0), 0, 100);
         OPTIONS_CHAT_UPPERCASE_THRESHOLD = MiniUtil.clampMin(FileManager.getOptions().node("chat-uppercase-threshold").getInt(6), 0);
         OPTIONS_CHAT_UPPERCASE_ACTION = FileManager.getOptions().node("chat-uppercase-action").getString("block");
         OPTIONS_CHAT_UPPERCASE_IGNORE_USERNAMES = FileManager.getOptions().node("chat-uppercase-ignore-usernames").getBoolean(false);
-        OPTIONS_CHAT_UPPERCASE_IGNORE_LIST = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-uppercase-ignore-list"));
+        var chatUppercaseIgnoreList = MiniUtil.getStringListFromNode(FileManager.getOptions().node("chat-uppercase-ignore-list"));
+        if (!chatUppercaseIgnoreList.isEmpty()) {
+            OPTIONS_CHAT_UPPERCASE_IGNORE_LIST_TRIE = Optional.of(MiniUtil.compileTrie(chatUppercaseIgnoreList));
+        } else {
+            OPTIONS_CHAT_UPPERCASE_IGNORE_LIST_TRIE = Optional.empty();
+        }
         OPTIONS_COMMAND_UPPERCASE = MiniUtil.clamp(FileManager.getOptions().node("command-uppercase").getInt(0), 0, 100);
         OPTIONS_COMMAND_UPPERCASE_THRESHOLD = MiniUtil.clampMin(FileManager.getOptions().node("command-uppercase-threshold").getInt(12), 0);
         OPTIONS_COMMAND_UPPERCASE_ACTION = FileManager.getOptions().node("command-uppercase-action").getString("normalize");
         OPTIONS_COMMAND_UPPERCASE_IGNORE_USERNAMES = FileManager.getOptions().node("command-uppercase-ignore-usernames").getBoolean(false);
-        OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST = MiniUtil.getStringListFromNode(FileManager.getOptions().node("command-uppercase-ignore-list"));
+        var commandUppercaseIgnoreList = MiniUtil.getStringListFromNode(FileManager.getOptions().node("command-uppercase-ignore-list"));
+        if (!commandUppercaseIgnoreList.isEmpty()) {
+            OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST_TRIE = Optional.of(MiniUtil.compileTrie(commandUppercaseIgnoreList));
+        } else {
+            OPTIONS_COMMAND_UPPERCASE_IGNORE_LIST_TRIE = Optional.empty();
+        }
 
 
         RULES_ENABLED = FileManager.getRules().node("enabled").getBoolean(false);

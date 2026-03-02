@@ -23,9 +23,8 @@ public class ClearSubCommand {
         command = Commands.literal("clear")
             .requires(sender -> sender.getSender().hasPermission(FileAccessor.PERMISSION_COMMAND_CLEAR))
             .executes(ctx -> clearChat(ctx, false))
-                .then(Commands.argument("silent", BoolArgumentType.bool())
-                    .executes(ctx -> clearChat(ctx, ctx.getArgument("silent", boolean.class)))
-                );
+            .then(Commands.argument("silent", BoolArgumentType.bool())
+                .executes(ctx -> clearChat(ctx, ctx.getArgument("silent", boolean.class))));
 
     private static int clearChat(CommandContext<CommandSourceStack> ctx, Boolean silent) {
         Audience.audience(
@@ -34,20 +33,17 @@ public class ClearSubCommand {
                 // Filter out the players who don't have permission to bypass chat clearing
                 .filter(player -> !player.hasPermission(FileAccessor.PERMISSION_BYPASS_CHAT_CLEAR))
                 // Make a new list out of the filtered players
-                .toList()
-            )
+                .toList())
             // Clear the chat of said players
             .sendMessage(clear);
 
         // Broadcast the chat was cleared if it wasn't silent (or obvious enough)
         if (!silent) {
-            Audience.audience(Bukkit.getServer())
-                .sendMessage(MiniParser.parsePlugin(FileAccessor.LOCALE_CHAT_CLEARED));
+            Audience.audience(Bukkit.getServer()).sendMessage(MiniParser.parsePlugin(FileAccessor.LOCALE_CHAT_CLEARED));
         }
 
         // Let the command executor know the deed has been done
-        ctx.getSource().getSender()
-            .sendMessage(MiniParser.parsePlugin(FileAccessor.LOCALE_COMMAND_CLEAR_SUCCESSFUL));
+        ctx.getSource().getSender().sendMessage(MiniParser.parsePlugin(FileAccessor.LOCALE_COMMAND_CLEAR_SUCCESSFUL));
 
         // Make Brigadier happy
         return Command.SINGLE_SUCCESS;

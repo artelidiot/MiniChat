@@ -45,7 +45,7 @@ public class MOTD {
 
     public MOTD(ConfigurationNode motdNode, List<Predicate<Player>> conditions) {
         // Create the identifier for the MOTD
-        this.identifier = motdNode.node("id").getString("");
+        this.identifier = motdNode.node("id").getString("unspecified");
 
         // Create the MOTD
         this.delay = MiniUtil.clampMin(motdNode.node("delay").getInt(0), 0);
@@ -60,7 +60,7 @@ public class MOTD {
     }
 
     /**
-     * Method to remove all existing MOTDs and repopulate the list of MOTDs with up-to-date values from the MOTD file.
+     * Repopulate the list of MOTDs with up-to-date values from the MOTD file.
      */
     public static void repopulate() {
         // Clear any existing MOTDs so we don't add duplicates
@@ -177,9 +177,7 @@ public class MOTD {
                         // Send the content
                         p.sendMessage(MiniParser.parseAll(content, p));
                     }
-                },
-                delay
-            );
+                }, delay);
         } else {
             // Send the content immediately
             player.sendMessage(MiniParser.parseAll(content, player));

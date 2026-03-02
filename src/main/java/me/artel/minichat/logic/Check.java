@@ -62,11 +62,8 @@ public abstract class Check {
 
         ParrotCheck.setLatestMessage(MiniParser.serializeToPlainText(chatMessage));
         if (FileAccessor.OPTIONS_CHAT_PARROTING_DECAY > 0) {
-            Bukkit.getScheduler().scheduleSyncDelayedTask(
-                MiniChatPlugin.getInstance(),
-                () -> ParrotCheck.setLatestMessage(null),
-                FileAccessor.OPTIONS_CHAT_PARROTING_DECAY
-            );
+            Bukkit.getScheduler().scheduleSyncDelayedTask(MiniChatPlugin.getInstance(),
+                () -> ParrotCheck.setLatestMessage(null), FileAccessor.OPTIONS_CHAT_PARROTING_DECAY);
         }
 
         if (!player.hasPermission(FileAccessor.PERMISSION_BYPASS_CHAT_SIMILARITY)) {
