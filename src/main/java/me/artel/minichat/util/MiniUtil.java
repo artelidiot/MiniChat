@@ -5,9 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -32,9 +31,9 @@ public class MiniUtil {
         """;
 
     /**
-     * Method to get an instance of JaroWinkler's similarity check
+     * Method to get an instance of {@link JaroWinkler}
      *
-     * @return - An instance of JaroWinkler
+     * @return An instance of {@link JaroWinkler}
      */
     public static JaroWinkler getJaroWinkler() {
         return jaroWinkler;
@@ -43,9 +42,9 @@ public class MiniUtil {
     /**
      * Method to clamp the minimum value of an {@link Integer}
      *
-     * @param value - The {@link Integer} to clamp
-     * @param minimum - The minimum value for the final {@link Integer}
-     * @return - The clamped value
+     * @param value The {@link Integer} to clamp
+     * @param minimum The minimum value for the final {@link Integer}
+     * @return The clamped {@link Integer} value
      */
     public static int clampMin(int value, int minimum) {
         return (value < minimum) ? minimum : value;
@@ -54,10 +53,10 @@ public class MiniUtil {
     /**
      * Method to clamp an {@link Integer} within a given range
      *
-     * @param value - The {@link Integer} to clamp
-     * @param minimum - The minimum value for the final {@link Integer}
-     * @param maximum - The maximum value for the final {@link Integer}
-     * @return - The clamped value
+     * @param value The {@link Integer} to clamp
+     * @param minimum The minimum value for the final {@link Integer}
+     * @param maximum The maximum value for the final {@link Integer}
+     * @return The clamped {@link Integer} value
      */
     public static int clamp(int value, int minimum, int maximum) {
         return (value < minimum) ? minimum : (value > maximum ? maximum : value);
@@ -66,9 +65,9 @@ public class MiniUtil {
     /**
      * Method to return elapsed time since the specified start time
      *
-     * @param startTime - The start time in nanoseconds
-     * @param timeUnit - The {@link TimeUnit} to convert to
-     * @return - Elapsed time in the specified {@link TimeUnit}
+     * @param startTime The start time in nanoseconds
+     * @param timeUnit The {@link TimeUnit} to convert to
+     * @return Elapsed time in the specified {@link TimeUnit}
      */
     public static long elapsedTime(long startTime, TimeUnit timeUnit) {
         // Subtract the start time from the current time
@@ -80,8 +79,8 @@ public class MiniUtil {
     /**
      * Method to compile a case normalized Aho-Corasick Trie list
      *
-     * @param strings - The collection of {@link String} entries to add
-     * @return - The compiled Trie list
+     * @param strings The collection of {@link String} entries to add
+     * @return The compiled {@link AhoCorasickDoubleArrayTrie} list
      */
     public static AhoCorasickDoubleArrayTrie<String> compileTrie(Collection<String> strings) {
         final AhoCorasickDoubleArrayTrie<String> trie;
@@ -106,9 +105,9 @@ public class MiniUtil {
     /**
      * Method to delete all Trie hits from a {@link String}
      *
-     * @param input - The {@link String} to parse
-     * @param trie - The Trie to use for parsing
-     * @return - The parsed String
+     * @param input The {@link String} to parse
+     * @param trie The {@link AhoCorasickDoubleArrayTrie} to use for parsing
+     * @return The parsed {@link String}
      */
     public static String parseTrie(String input, AhoCorasickDoubleArrayTrie<String> trie) {
         // We don't need to do anything if the input is blank
@@ -140,10 +139,10 @@ public class MiniUtil {
     }
 
     /**
-     * Method to retrieve a List<String> from a {@link ConfigurationNode}
+     * Method to retrieve a {@link List} from a {@link ConfigurationNode}
      *
-     * @param node - The node to obtain the {@link List} from
-     * @return - The List
+     * @param node The {@link ConfigurationNode} to obtain the {@link List} from
+     * @return The {@link List}
      */
     public static List<String> getStringListFromNode(ConfigurationNode node) {
         try {
@@ -156,10 +155,10 @@ public class MiniUtil {
     }
 
     /**
-     * Method to obtain a String from a generic {@link Object} return type from a {@link ConfigurationNode}
+     * Method to obtain a {@link String} from a generic {@link Object} return type from a {@link ConfigurationNode}
      *
-     * @param node - The node to obtain the {@link Object} from
-     * @return - The parsed String
+     * @param node The {@link ConfigurationNode} to obtain the {@link Object} from
+     * @return The parsed {@link String}
      */
     public static String getStringFromNodeObject(ConfigurationNode node) {
         try {
@@ -172,10 +171,10 @@ public class MiniUtil {
     }
 
     /**
-     * Method to parse an Object as a String
+     * Method to parse an {@link Object} as a {@link String}
      *
-     * @param object - The {@link Object} to parse
-     * @return - The parsed String
+     * @param object The {@link Object} to parse
+     * @return The parsed {@link String}
      */
     public static String getStringFromObject(Object object) {
         // Return an empty String if the Object is null as this may be desired behavior
@@ -190,10 +189,15 @@ public class MiniUtil {
 
         // Convert any Iterable to a single String split by line breaks
         if (object instanceof Iterable<?> iterable) {
-            return StreamSupport.stream(iterable.spliterator(), false)
-                .filter(String.class::isInstance)
-                .map(String.class::cast)
-                .collect(Collectors.joining("\n"));
+            StringJoiner joiner = new StringJoiner("\n");
+
+            for (Object element : iterable) {
+                if (element instanceof String string) {
+                    joiner.add(string);
+                }
+            }
+
+            return joiner.toString();
         }
 
         // Impressive!

@@ -163,11 +163,11 @@ public class Rule {
     }
 
     /**
-     * Method to check if a String matches the Rule
+     * Method to check if a {@link String} matches a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
-     * @param input - The {@link String} from the action
-     * @return - {@link Boolean} of whether the input matches
+     * @param player The {@link Player} who performed the action
+     * @param input The {@link String} from the action
+     * @return {@link Boolean} of whether the input has any matches
      */
     public boolean matcher(Player player, String input) {
         // We don't need to do anything if the input is nothing
@@ -195,23 +195,23 @@ public class Rule {
     }
 
     /**
-     * Method to check if a Component's contents matches the Rule
+     * Method to check if the contents of a {@link Component} matches a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
-     * @param input - The {@link Component} from the action
-     * @return - {@link Boolean} of whether the Component's content matches
+     * @param player The {@link Player} who performed the action
+     * @param input The {@link Component} from the action
+     * @return {@link Boolean} of whether the input has any matches
      */
     public boolean matcher(Player player, Component input) {
         return matcher(player, MiniParser.serializeToPlainText(input));
     }
 
     /**
-     * Method to handle a violation of the Rule
+     * Method to handle violations of a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
-     * @param input - The {@link Component} from the action
-     * @param event - The action itself
-     * @return - The replaced input (if the action wasn't cancelled)
+     * @param player The {@link Player} who performed the action
+     * @param input The {@link Component} from the action
+     * @param event The action itself
+     * @return The replaced input (if the action wasn't cancelled)
      */
     public Component catcher(Player player, Component input, Cancellable event) {
         // We don't need to do anything if the event is already cancelled for some reason
@@ -244,12 +244,12 @@ public class Rule {
     }
 
     /**
-     * Method to handle a violation of the Rule
+     * Method to handle violations of a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
-     * @param input - The {@link String} from the action
-     * @param event - The action itself
-     * @return - The replaced input (if the action wasn't cancelled)
+     * @param player The {@link Player} who performed the action
+     * @param input The {@link String} from the action
+     * @param event The action itself
+     * @return The replaced input (if the action wasn't cancelled)
      */
     public String catcher(Player player, String input, Cancellable event) {
         // We don't need to do anything if the event is already cancelled for some reason
@@ -278,9 +278,9 @@ public class Rule {
     }
 
     /**
-     * Method to execute the Rule's commands when a violation occurs
+     * Method to execute the commands from a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
+     * @param player The {@link Player} who performed the action
      */
     public void runCommands(Player player) {
         // We don't need to do anything if no commands are found
@@ -313,9 +313,9 @@ public class Rule {
     }
 
     /**
-     * Method to send a Rule's response when a violation occurs
+     * Method to send the response from a {@link Rule}
      *
-     * @param player - The {@link Player} who performed the action
+     * @param player The {@link Player} who performed the action
      */
     public void sendResponse(Player player) {
         player.sendMessage(MiniParser.parseAll(response, player));

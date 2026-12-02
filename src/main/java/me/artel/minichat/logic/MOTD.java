@@ -189,9 +189,9 @@ public class MOTD {
     }
 
     /**
-     * Method to send a random MOTD to a {@link Player} without conditions
+     * Method to send a {@link Player} a random {@link MOTD} without conditions
      *
-     * @param player - The {@link Player} who will receive the MOTD
+     * @param player The {@link Player} who will receive the {@link MOTD}
      */
     public static void send(Player player) {
         // We don't need to iterate over empty lists
@@ -210,9 +210,9 @@ public class MOTD {
     }
 
     /**
-     * Method to send a random MOTD to a {@link CommandSender} without conditions
+     * Method to send a {@link CommandSender} a random {@link MOTD} without conditions
      *
-     * @param sender - The {@link CommandSender} who will receive the MOTD
+     * @param sender The {@link CommandSender} who will receive the {@link MOTD}
      */
     public static void send(CommandSender sender) {
         // We don't need to iterate over empty lists
@@ -231,10 +231,10 @@ public class MOTD {
     }
 
     /**
-     * Method to send an MOTD to a {@link Player} by identifier
+     * Method to send a {@link Player} a specific {@link MOTD} by identifier
      *
-     * @param player - The {@link Player} who will receive the MOTD
-     * @param identifier - The identifier of the desired MOTD
+     * @param player The {@link Player} who will receive the {@link MOTD}
+     * @param identifier The identifier of the desired {@link MOTD}
      */
     public static void send(Player player, String identifier) {
         // Iterate over the MOTDs
@@ -249,10 +249,10 @@ public class MOTD {
     }
 
     /**
-     * Method to send an MOTD to a {@link CommandSender} by identifier
+     * Method to send a {@link CommandSender} a specific {@link MOTD} by identifier
      *
-     * @param sender - The {@link CommandSender} who will receive the MOTD
-     * @param identifier - The identifier of the desired MOTD
+     * @param sender The {@link CommandSender} who will receive the {@link MOTD}
+     * @param identifier The identifier of the desired {@link MOTD}
      */
     public static void send(CommandSender sender, String identifier) {
         // Iterate over the MOTDs
@@ -267,9 +267,9 @@ public class MOTD {
     }
 
     /**
-     * Method to send a random MOTD to a player
+     * Method to send a {@link Player} a random {@link MOTD}
      *
-     * @param player - The {@link Player} who will receive the MOTD
+     * @param player The {@link Player} who will receive the {@link MOTD}
      */
     public static void sendRandom(Player player) {
         // The current selection for a random MOTD

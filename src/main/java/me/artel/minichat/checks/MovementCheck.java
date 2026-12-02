@@ -81,9 +81,9 @@ public class MovementCheck extends Check {
     }
 
     /**
-     * Add a player to the movement requirement map
+     * Method to add a {@link Player} to the movement requirement {@link HashMap}
      *
-     * @param player - The player to add
+     * @param player The {@link Player} to add
      */
     public static void addPlayer(Player player) {
         // If the player has both bypass permissions, ignore them

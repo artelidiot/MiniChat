@@ -48,7 +48,7 @@ public class DelayCheck extends Check {
         e.setCancelled(true);
     }
 
-    public static boolean delay(Player player, Action action) {
+    private static boolean delay(Player player, Action action) {
         var delayMap = action.equals(Action.CHAT)
             ? chatDelayMap
             : commandDelayMap;

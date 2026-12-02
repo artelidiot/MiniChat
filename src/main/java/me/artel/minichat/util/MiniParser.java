@@ -24,12 +24,12 @@ public class MiniParser {
     private static final TagResolver watchSymbol = Placeholder.parsed("watch-symbol", "\u231A");
 
     /**
-     * Method to parse a String for MiniMessage syntax
+     * Method to parse a {@link String} for {@link MiniMessage} syntax
      *
-     * @param input - The String to parse
-     * @param resolvers - Any placeholders to be parsed
-     * @return - The parsed Component
-     * @apiNote - Automatically handles locale file calls via. <@key> syntax
+     * @param input The {@link String} to parse
+     * @param resolvers Any additional {@link TagResolver} instances to be parsed
+     * @return The parsed {@link Component}
+     * @apiNote Automatically handles locale file calls via. <@key> syntax
      */
     public static Component deserialize(String input, TagResolver... resolvers) {
         var processed = input;
@@ -47,20 +47,20 @@ public class MiniParser {
     }
 
     /**
-     * Method to serialize a Component into plain text
+     * Method to serialize a {@link Component} into plain text
      *
-     * @param input - The Component to serialize
-     * @return - The plain text of the Component
+     * @param input The {@link Component} to serialize
+     * @return The plain text of the {@link Component}
      */
     public static String serializeToPlainText(Component input) {
         return plainTextSerializer.serialize(input);
     }
 
     /**
-     * Method to serialize an array of Components into plain text
+     * Method to serialize a {@link Component} array into plain text
      *
-     * @param components - The array to serialize
-     * @return - The plain text of the Components
+     * @param components The {@link Component} array to serialize
+     * @return The plain text of the {@link Component} array
      */
     public static String serializeToPlainText(Component... components) {
         if (components == null || components.length == 0) {
@@ -71,10 +71,10 @@ public class MiniParser {
     }
 
     /**
-     * Method to serialize a collection of Components into plain text
+     * Method to serialize a {@link Component} collection into plain text
      *
-     * @param components - The collection to serialize
-     * @return - The plain text of the Components
+     * @param components The {@link Component} collection to serialize
+     * @return The plain text of the {@link Component} collection
      */
     public static String serializeToPlainText(Collection<? extends Component> components) {
         if (components == null || components.isEmpty()) {
@@ -101,11 +101,11 @@ public class MiniParser {
     }
 
     /**
-     * Method to parse a String for MiniMessage syntax, with placeholders for the plugin's prefix and version
+     * Method to parse a {@link String} for {@link MiniMessage} syntax, with placeholders for the plugin's prefix and version
      *
-     * @param input - The String to parse
-     * @param resolvers - Any additional placeholders to be parsed
-     * @return - The parsed Component
+     * @param input The {@link String} to parse
+     * @param resolvers Any additional {@link TagResolver} instances to be parsed
+     * @return The parsed {@link Component}
      */
     public static Component parsePlugin(String input, TagResolver... resolvers) {
         return deserialize(input,
@@ -116,11 +116,12 @@ public class MiniParser {
     }
 
     /**
-     * Method to parse a String for MiniMessage syntax, with placeholders for a Player's username and display name
+     * Method to parse a {@link String} for {@link MiniMessage} syntax, with placeholders for the username and display name of a {@link Player}
      *
-     * @param input - The String to parse
-     * @param resolvers - Any additional placeholders to be parsed
-     * @return - The parsed Component
+     * @param input The {@link String} to parse
+     * @param player The {@link Player} to obtain the username and display name from
+     * @param resolvers Any additional {@link TagResolver} instances to be parsed
+     * @return The parsed {@link Component}
      */
     public static Component parsePlayer(String input, Player player, TagResolver... resolvers) {
         return deserialize(input,
@@ -131,11 +132,12 @@ public class MiniParser {
     }
 
     /**
-     * Method to parse a String for MiniMessage syntax, with placeholders for a Player's username, display name and placeholders for the plugin's prefix and version
+     * Method to parse a {@link String} for {@link MiniMessage} syntax, with placeholders for the username and display name of a {@link Player}, alongside placeholders for the plugin's prefix and version
      *
-     * @param input - The String to parse
-     * @param resolvers - Any additional placeholders to be parsed
-     * @return - The parsed Component
+     * @param input The {@link String} to parse
+     * @param player The {@link Player} to obtain the username and display name from
+     * @param resolvers Any additional {@link TagResolver} instances to be parsed
+     * @return The parsed {@link Component}
      */
     public static Component parseAll(String input, Player player, TagResolver... resolvers) {
         return parsePlayer(input, player,

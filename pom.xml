@@ -16,12 +16,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
         <!-- https://projectlombok.org/setup/maven/ -->
-        <lombok-version>1.18.42</lombok-version>
+        <lombok-version>1.18.48</lombok-version>
 
         <!-- https://github.com/SpongePowered/Configurate/releases -->
         <configurate-version>4.2.0</configurate-version>
         <!-- https://github.com/ben-manes/caffeine/releases -->
-        <caffeine-version>3.2.3</caffeine-version>
+        <caffeine-version>3.3.1</caffeine-version>
         <!-- https://github.com/tdebatty/java-string-similarity/releases -->
         <string-similarity-version>2.0.0</string-similarity-version>
         <!-- https://github.com/hankcs/AhoCorasickDoubleArrayTrie/releases -->
@@ -30,7 +30,7 @@
         <!-- https://github.com/MilkBowl/VaultAPI/releases -->
         <vaultapi-version>1.7.1</vaultapi-version>
         <!-- https://github.com/PlaceholderAPI/PlaceholderAPI/releases -->
-        <placeholderapi-version>2.12.2</placeholderapi-version>
+        <placeholderapi-version>2.12.3</placeholderapi-version>
     </properties>
 
 
@@ -66,7 +66,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>1.21.10-R0.1-SNAPSHOT</version>
+            <version>(26.3.build,)</version>
             <scope>provided</scope>
         </dependency>
 
@@ -123,9 +123,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.15.0</version>
+                <version>3.16.0</version>
                 <configuration>
-                    <release>21</release>
+                    <release>25</release>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -139,7 +139,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.1</version>
+                <version>3.6.2</version>
                 <configuration>
                     <!-- Minimize JAR to reduce bloat -->
                     <!-- Sometimes breaks shaded resources -->

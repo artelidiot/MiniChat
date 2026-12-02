@@ -1,6 +1,10 @@
 package me.artel.minichat.commands.minichat.subcommands;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
@@ -24,18 +28,22 @@ public class ClearSubCommand {
             .requires(sender -> sender.getSender().hasPermission(FileAccessor.PERMISSION_COMMAND_CLEAR))
             .executes(ctx -> clearChat(ctx, false))
             .then(Commands.argument("silent", BoolArgumentType.bool())
-                .executes(ctx -> clearChat(ctx, ctx.getArgument("silent", boolean.class))));
+                .executes(ctx -> clearChat(ctx, ctx.getArgument("silent", Boolean.class))));
 
     private static int clearChat(CommandContext<CommandSourceStack> ctx, Boolean silent) {
-        Audience.audience(
-            // Iterate over online players
-            Bukkit.getOnlinePlayers().stream()
-                // Filter out the players who don't have permission to bypass chat clearing
-                .filter(player -> !player.hasPermission(FileAccessor.PERMISSION_BYPASS_CHAT_CLEAR))
-                // Make a new list out of the filtered players
-                .toList())
-            // Clear the chat of said players
-            .sendMessage(clear);
+        List<Player> filteredPlayers = new ArrayList<>();
+
+        // Iterate over online players
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            // Filter out the players who don't have permission to bypass chat clearing
+            if (!player.hasPermission(FileAccessor.PERMISSION_BYPASS_CHAT_CLEAR)) {
+                // Add them to the list of filtered players
+                filteredPlayers.add(player);
+            }
+        }
+
+        // Clear the chats of all filtered players
+        Audience.audience(filteredPlayers).sendMessage(clear);
 
         // Broadcast the chat was cleared if it wasn't silent (or obvious enough)
         if (!silent) {
